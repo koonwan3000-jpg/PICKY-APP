@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PICKY APP — Customer Reviews</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Prompt', 'sans-serif'] } } } }
+  </script>
+  <style>
+    :root {
+      --bg-page: #FFF9F6; --bg-card: #FFFFFF; --bg-soft: #FFEBF0;
+      --accent: #FF7B9C; --accent-dark: #E85D82;
+      --text-main: #4A3B3B; --text-soft: #7D6B6B; --card-radius: 24px;
+    }
+    body { background-color: var(--bg-page); color: var(--text-main); transition: background-color 0.25s ease, color 0.25s ease; }
+    .t-card {
+      background-color: var(--bg-card);
+      border-radius: var(--card-radius);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+      box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+    .t-soft { background-color: var(--bg-soft); border-radius: calc(var(--card-radius) - 6px); }
+    .t-btn { background-color: var(--accent); color: #FFFFFF; border-radius: calc(var(--card-radius) - 8px); transition: background-color 0.2s ease; }
+    .t-btn:hover:not(:disabled) { background-color: var(--accent-dark); }
+    .t-accent-text { color: var(--accent-dark); }
+    .t-accent-icon { color: var(--accent); }
+    .t-soft-text { color: var(--text-soft); }
+    .t-input {
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      background-color: color-mix(in srgb, var(--bg-page) 60%, #ffffff);
+      color: var(--text-main);
+    }
+    .t-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+    .star-btn { transition: transform 0.15s ease, color 0.15s ease; line-height: 1; }
+    .star-btn:hover { transform: scale(1.22); }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-16">
+
+  <!-- Top Navbar -->
+  <nav class="sticky top-0 z-40 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-card) 85%, transparent); border-color: color-mix(in srgb, var(--accent) 18%, transparent);">
+    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2 font-semibold">
+        <span class="text-xl">🎀</span>
+        <span id="nav-store-name">PICKY APP</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openPrivacyModal()" class="text-xs sm:text-sm t-soft-text hover:opacity-80 px-2.5 py-1.5 rounded-full transition">ความเป็นส่วนตัว</button>
+        <button onclick="openAdminGate()" class="text-xs sm:text-sm t-soft t-accent-text font-medium px-3.5 py-1.5 rounded-full hover:opacity-90 transition">🔐 สำหรับแอดมิน</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Customer View -->
+  <main id="customer-view" class="max-w-4xl mx-auto px-4 mt-5 space-y-6">
+
+    <!-- 1. TOP: REVIEW SECTION -->
+    <section id="write-review" class="t-card p-5 sm:p-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b" style="border-color: color-mix(in srgb, var(--accent) 16%, transparent);">
+        <div>
+          <h1 id="review-section-title" class="text-2xl sm:text-3xl font-bold">รีวิวร้าน PICKY APP</h1>
+          <p id="review-section-subtitle" class="text-xs sm:text-sm t-soft-text mt-1">ไม่ต้องสมัครสมาชิกหรือล็อกอิน ส่งรีวิวได้ทันทีในขั้นตอนเดียว</p>
+        </div>
+
+        <div class="t-soft px-5 py-3 flex items-center gap-3.5 self-start sm:self-auto">
+          <div class="text-3xl sm:text-4xl font-bold t-accent-icon" id="avg-rating">0.0</div>
+          <div>
+            <div id="avg-stars" class="text-amber-400 text-lg sm:text-xl tracking-wide leading-tight">★★★★★</div>
+            <div class="text-xs t-soft-text"><span id="total-reviews">0</span> รีวิวทั้งหมด</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="t-soft p-4 text-center space-y-1">
+        <div id="privacy-title" class="text-sm font-semibold t-accent-text">♡ คำชี้แจงเกี่ยวกับการรีวิว ♡</div>
+        <p id="privacy-body" class="text-xs sm:text-sm opacity-90 leading-relaxed whitespace-pre-line"></p>
+        <p class="text-[11px] t-soft-text pt-1">
+          *ระบบมีการตรวจสอบข้อมูลทางเทคนิคชั่วคราวเพื่อป้องกันสแปม (จำกัด 1 ครั้ง/7 วันต่ออุปกรณ์) โดยไม่แสดง IP หรือข้อมูลอุปกรณ์ต่อสาธารณะ
+        </p>
+      </div>
+
+      <div id="rate-limit-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-4 text-sm">
+        ⏳ อุปกรณ์นี้ได้ทำการรีวิวไปแล้วในช่วง 7 วันที่ผ่านมา เพื่อป้องกันรีวิวซ้ำซ้อนกรุณารอครบกำหนดก่อนส่งรีวิวใหม่นะคะ
+      </div>
+
+      <form id="review-form" onsubmit="submitReview(event)" class="space-y-5">
+        <div class="p-4 sm:p-5 rounded-2xl text-center space-y-2" style="background-color: color-mix(in srgb, var(--bg-page) 85%, #ffffff); border: 1px dashed color-mix(in srgb, var(--accent) 35%, transparent);">
+          <label class="block text-sm sm:text-base font-semibold">กดเลือกคะแนนความพึงพอใจของคุณ <span class="t-accent-icon">*</span></label>
+          <div class="flex items-center justify-center gap-2 sm:gap-4 py-1" id="star-picker">
+            <button type="button" onclick="setRating(1)" class="star-btn text-5xl sm:text-6xl text-gray-200 p-1" data-star="1">★</button>
+            <button type="button" onclick="setRating(2)" class="star-btn text-5xl sm:text-6xl text-gray-200 p-1" data-star="2">★</button>
+            <button type="button" onclick="setRating(3)" class="star-btn text-5xl sm:text-6xl text-gray-200 p-1" data-star="3">★</button>
+            <button type="button" onclick="setRating(4)" class="star-btn text-5xl sm:text-6xl text-gray-200 p-1" data-star="4">★</button>
+            <button type="button" onclick="setRating(5)" class="star-btn text-5xl sm:text-6xl text-gray-200 p-1" data-star="5">★</button>
+          </div>
+          <div id="rating-label" class="text-sm font-medium t-soft-text">แตะที่ดาวเพื่อให้คะแนน 1–5 ดาว</div>
+          <input type="hidden" id="rating-input" value="0" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1.5">ชื่อเล่น หรือ นามแฝง (ไม่บังคับ)</label>
+          <input id="nickname-input" type="text" maxlength="40" placeholder="เว้นว่างไว้เพื่อรีวิวแบบไม่เปิดเผยชื่อ (Anonymous)"
+            class="w-full rounded-2xl t-input px-4 py-3 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium mb-1.5">ความคิดเห็น / ประสบการณ์การใช้บริการ <span class="t-accent-icon">*</span></label>
+          <textarea id="comment-input" rows="4" required maxlength="600" placeholder="บอกเล่าความประทับใจหรือข้อเสนอแนะเพื่อให้ร้านนำไปพัฒนาได้เลยค่ะ..."
+            class="w-full rounded-2xl t-input px-4 py-3 text-sm"></textarea>
+        </div>
+
+        <div id="math-captcha-box" class="t-soft p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-sm">
+            <span class="font-medium">🛡️ ยืนยันว่าไม่ใช่บอท (CAPTCHA):</span>
+            <span id="captcha-question" class="font-bold t-accent-text ml-1"></span>
+          </div>
+          <input id="captcha-answer" type="number" required placeholder="คำตอบ"
+            class="w-full sm:w-32 rounded-xl t-input bg-white px-3 py-2 text-sm text-center" />
+        </div>
+
+        <div id="google-recaptcha-box" class="hidden t-soft p-4 flex flex-col items-center gap-2">
+          <div id="google-recaptcha-widget"></div>
+          <p class="text-[11px] t-soft-text">ยืนยันตัวตนด้วย Google reCAPTCHA</p>
+        </div>
+
+        <button type="submit" id="submit-btn"
+          class="w-full t-btn font-semibold py-3.5 shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+          ส่งรีวิวเลย 🎀
+        </button>
+      </form>
+    </section>
+
+    <!-- Customer Reviews List -->
+    <section class="space-y-4">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-lg sm:text-xl font-bold">ความคิดเห็นจากลูกค้า (<span id="visible-count">0</span>)</h2>
+        <select id="filter-star" onchange="renderReviews()" class="text-xs sm:text-sm t-card px-3 py-1.5 focus:outline-none">
+          <option value="all">ทั้งหมด</option>
+          <option value="5">5 ดาว</option>
+          <option value="4">4 ดาว</option>
+          <option value="3">3 ดาว</option>
+          <option value="2">2 ดาว</option>
+          <option value="1">1 ดาว</option>
+        </select>
+      </div>
+      <div id="reviews-list" class="space-y-3.5">
+        <div class="t-card p-8 text-center text-sm t-soft-text">กำลังโหลดรีวิว...</div>
+      </div>
+    </section>
+
+    <!-- 2. MIDDLE: TWEET REPOST ACTIVITY -->
+    <section class="t-card p-6 sm:p-7 space-y-5" style="background: linear-gradient(135deg, var(--bg-soft) 0%, var(--bg-card) 100%);">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-1.5 bg-zinc-900 text-white text-xs font-semibold px-3 py-1 rounded-full tracking-wide">
+            <span>𝕏</span><span>REPOST ACTIVITY</span>
+          </div>
+          <h2 id="repost-title" class="text-xl sm:text-2xl font-bold">ฝากรีโพสทวิตกิจกรรมของร้านด้วยนะคะ 🎀</h2>
+          <p id="repost-desc" class="text-sm opacity-90 leading-relaxed whitespace-pre-line"></p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row md:flex-col gap-2.5 shrink-0">
+          <a id="repost-intent-btn" href="https://x.com/intent/retweet?tweet_id=2127716108543442959" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 bg-zinc-900 hover:bg-black text-white font-semibold px-5 py-3 rounded-2xl shadow-md transition text-sm">
+            🔁 กดรีโพสทวิตนี้เลย
+          </a>
+          <a id="view-tweet-btn" href="https://x.com/enopgh/status/2127716108543442959?s=46" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 bg-white hover:opacity-90 font-medium px-5 py-2.5 rounded-2xl transition text-xs sm:text-sm t-input">
+            🔗 เปิดดูโพสต์บน X
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-2xl p-3 sm:p-4 border border-black/5 flex justify-center overflow-hidden">
+        <div id="tweet-embed-container" class="w-full max-w-lg flex justify-center"></div>
+      </div>
+    </section>
+
+    <!-- 3. BOTTOM: STORE PROFILE -->
+    <section class="t-card overflow-hidden">
+      <div class="relative h-44 sm:h-56 bg-gradient-to-r from-pink-200 via-rose-100 to-amber-100">
+        <img id="store-cover" src="" alt="Cover" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent"></div>
+      </div>
+
+      <div class="px-5 sm:px-8 pb-7 relative">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-4">
+          <div class="flex items-end gap-4">
+            <img id="store-avatar" src="" alt="Profile" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover border-4 border-white shadow-md bg-white" />
+            <div class="pb-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="store-name" class="text-2xl sm:text-3xl font-bold">PICKY APP</h2>
+                <span id="store-badge" class="t-soft t-accent-text text-xs font-medium px-2.5 py-0.5 rounded-full">Official</span>
+              </div>
+              <p id="store-tagline" class="text-xs sm:text-sm t-soft-text mt-0.5">ข้อมูลร้านค้าและช่องทางติดต่อ</p>
+            </div>
+          </div>
+
+          <a href="#write-review" class="t-btn text-xs sm:text-sm font-medium px-4 py-2.5 self-start sm:self-auto shadow-sm">
+            ✍️ ขึ้นไปเขียนรีวิว
+          </a>
+        </div>
+
+        <p id="store-bio" class="text-sm sm:text-base opacity-90 leading-relaxed mb-5 whitespace-pre-line"></p>
+        <div class="flex flex-wrap items-center gap-2.5" id="store-contacts"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADMIN DASHBOARD VIEW -->
+  <main id="admin-view" class="hidden max-w-5xl mx-auto px-4 mt-6 space-y-6">
+    <div class="t-card p-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-xl font-bold">⚙️ ระบบจัดการหลังบ้าน (Admin Dashboard)</h1>
+          <span id="db-mode-badge" class="text-[11px] px-2.5 py-0.5 rounded-full"></span>
+        </div>
+        <p class="text-xs t-soft-text mt-0.5">จัดการรีวิว แก้ไขข้อความ เปลี่ยนรูป และปรับโทนสีเว็บไซต์</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="resetDeviceLimit()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-800 px-3 py-2 rounded-xl transition">🔄 รีเซ็ตลิมิตเครื่องนี้</button>
+        <button onclick="closeAdminView()" class="text-xs sm:text-sm bg-zinc-900 text-white px-4 py-2 rounded-xl hover:opacity-90 transition">กลับหน้าร้าน</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div class="t-card p-4">
+        <div class="text-xs t-soft-text">คะแนนเฉลี่ย</div>
+        <div class="text-2xl font-bold t-accent-icon mt-1" id="adm-avg">0.0</div>
+      </div>
+      <div class="t-card p-4">
+        <div class="text-xs t-soft-text">รีวิวทั้งหมด</div>
+        <div class="text-2xl font-bold mt-1" id="adm-total">0</div>
+      </div>
+      <div class="t-card p-4">
+        <div class="text-xs t-soft-text">รอตรวจสอบ (Flagged)</div>
+        <div class="text-2xl font-bold text-amber-500 mt-1" id="adm-pending">0</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button onclick="switchAdminTab('reviews')" id="tab-reviews" class="admin-tab px-4 py-2 rounded-xl text-sm font-medium t-btn">💬 จัดการรีวิว &amp; แจ้งเตือน</button>
+      <button onclick="switchAdminTab('content')" id="tab-content" class="admin-tab px-4 py-2 rounded-xl text-sm font-medium bg-white border border-pink-100">📝 แก้ไขข้อความ &amp; รูปภาพ</button>
+      <button onclick="switchAdminTab('theme')" id="tab-theme" class="admin-tab px-4 py-2 rounded-xl text-sm font-medium bg-white border border-pink-100">🎨 แต่งสี &amp; โทนเว็บไซต์</button>
+    </div>
+
+    <section id="admin-tab-reviews" class="space-y-3"></section>
+
+    <section id="admin-tab-content" class="hidden t-card p-6 space-y-6">
+      <form onsubmit="saveSiteContent(event)" class="space-y-6">
+        <div class="space-y-3">
+          <h3 class="font-bold text-base border-b pb-2">1. ข้อความส่วนรีวิวและความเป็นส่วนตัว (ด้านบนสุด)</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs font-medium t-soft-text">หัวข้อหน้ารีวิว</label>
+              <input id="edit-review-title" type="text" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium t-soft-text">ข้อความปุ่มส่งรีวิว</label>
+              <input id="edit-submit-text" type="text" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-medium t-soft-text">คำอธิบายใต้หัวข้อรีวิว</label>
+            <input id="edit-review-subtitle" type="text" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-medium t-soft-text">หัวข้อคำชี้แจงความเป็นส่วนตัว</label>
+            <input id="edit-privacy-title" type="text" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-medium t-soft-text">เนื้อหาคำชี้แจงความเป็นส่วนตัว</label>
+            <textarea id="edit-privacy-body" rows="3" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="font-bold text-base border-b pb-2">2. กิจกรรมรีโพสทวิต (ตรงกลาง)</h3>
+          <div>
+            <label class="text-xs font-medium t-soft-text">หัวข้อกิจกรรมรีโพส</label>
+            <input id="edit-repost-title" type="text" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-medium t-soft-text">คำอธิบายกิจกรรมรีโพส</label>
+            <textarea id="edit-repost-desc" rows="2" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="text-xs font-medium t-soft-text">ลิงก์ทวิตที่ต้องการให้ลูกค้ารีโพส (X / Twitter URL)</label>
+            <input id="edit-repost-tweet" type="url" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="font-bold text-base border-b pb-2">3. โปรไฟล์ร้าน รูปภาพ และช่องทางติดต่อ (ด้านล่างสุด)</h3>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="text-xs font-medium t-soft-text">ชื่อร้าน</label>
+              <input id="edit-name" type="text" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium t-soft-text">ป้ายแท็กหลังชื่อร้าน</label>
+              <input id="edit-badge" type="text" class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium t-soft-text">คำโปรยรองใต้ชื่อร้าน</label>
+              <input id="edit-tagline" type="text" class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-medium t-soft-text">รูปโปรไฟล์ (วาง URL หรืออัปโหลดไฟล์)</label>
+              <input id="edit-avatar" type="text" required class="w-full t-input rounded-xl px-3 py-2 text-sm" />
+              <input type="file" accept="image/*" onchange="handleImageUpload(this, 'edit-avatar', 360)" class="block w-full text-xs t-soft-text file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-pink-100 file:text-pink-800 cursor-pointer" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-medium t-soft-text">รูปพื้นหลัง/ปก (วาง URL หรืออัปโหลดไฟล์)</label>
+              <input id="edit-cover" type="text" required class="w-full t-input rounded-xl px-3 py-2 text-sm" />
+              <input type="file" accept="image/*" onchange="handleImageUpload(this, 'edit-cover', 900)" class="block w-full text-xs t-soft-text file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-pink-100 file:text-pink-800 cursor-pointer" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-medium t-soft-text">คำแนะนำหรือรายละเอียดร้าน</label>
+            <textarea id="edit-bio" rows="3" required class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm"></textarea>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label class="text-xs font-medium t-soft-text">ลิงก์ X (Twitter) ร้าน</label>
+              <input id="edit-x" type="url" class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium t-soft-text">ลิงก์ LINE</label>
+              <input id="edit-line" type="url" class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium t-soft-text">ช่องทางอื่น (IG / Web)</label>
+              <input id="edit-other" type="url" class="w-full mt-1 t-input rounded-xl px-3 py-2 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t">
+          <h3 class="font-bold text-base">4. เชื่อมต่อ Google reCAPTCHA v2</h3>
+          <p class="text-xs t-soft-text">วาง Site Key ที่นี่ (ส่วน Secret Key ให้ไปใส่ใน Apps Script `Code.gs`)</p>
+          <input id="edit-recaptcha-sitekey" type="text" placeholder="วาง Site Key (เว้นว่างไว้เพื่อใช้ CAPTCHA บวกเลข)" class="w-full t-input rounded-xl px-3 py-2 text-sm" />
+        </div>
+
+        <button type="submit" id="save-content-btn" class="t-btn font-semibold px-6 py-3 shadow-sm">
+          💾 บันทึกข้อมูลลง Google Sheets
+        </button>
+      </form>
+    </section>
+
+    <section id="admin-tab-theme" class="hidden t-card p-6 space-y-6">
+      <div>
+        <h3 class="font-bold text-lg">🎨 ปรับโทนสีและดีไซน์หน้าเว็บไซต์</h3>
+        <p class="text-xs t-soft-text">เลือกชุดสีสำเร็จรูป หรือจิ้มเลือกสีแต่ละส่วนแล้วกดบันทึก</p>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-semibold t-soft-text">ชุดสีสำเร็จรูป</div>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="applyPreset('rose')" class="px-4 py-2 rounded-xl border text-xs font-medium bg-[#FFF9F6] text-[#4A3B3B] border-[#FF7B9C]">🎀 Pastel Rose</button>
+          <button type="button" onclick="applyPreset('peach')" class="px-4 py-2 rounded-xl border text-xs font-medium bg-[#FFF8F3] text-[#4E342E] border-[#FF8A65]">🍑 Peach Cream</button>
+          <button type="button" onclick="applyPreset('lavender')" class="px-4 py-2 rounded-xl border text-xs font-medium bg-[#FAF7FF] text-[#3B334A] border-[#9D7BFF]">💜 Soft Lavender</button>
+          <button type="button" onclick="applyPreset('matcha')" class="px-4 py-2 rounded-xl border text-xs font-medium bg-[#F6FBF8] text-[#2E403B] border-[#4DB6AC]">🍵 Matcha Mint</button>
+          <button type="button" onclick="applyPreset('mono')" class="px-4 py-2 rounded-xl border text-xs font-medium bg-[#F7F7F8] text-[#18181B] border-[#222222]">🖤 Minimal Mono</button>
+        </div>
+      </div>
+
+      <form onsubmit="saveCustomTheme(event)" class="space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <label class="t-soft p-3 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-medium">สีพื้นหลังเว็บ</span>
+            <input id="theme-bg-page" type="color" oninput="livePreviewTheme()" class="w-9 h-9 rounded-lg border-0 cursor-pointer" />
+          </label>
+          <label class="t-soft p-3 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-medium">สีพื้นกล่องการ์ด</span>
+            <input id="theme-bg-card" type="color" oninput="livePreviewTheme()" class="w-9 h-9 rounded-lg border-0 cursor-pointer" />
+          </label>
+          <label class="t-soft p-3 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-medium">สีกล่องเน้น</span>
+            <input id="theme-bg-soft" type="color" oninput="livePreviewTheme()" class="w-9 h-9 rounded-lg border-0 cursor-pointer" />
+          </label>
+          <label class="t-soft p-3 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-medium">สีหลัก / ปุ่ม</span>
+            <input id="theme-accent" type="color" oninput="livePreviewTheme()" class="w-9 h-9 rounded-lg border-0 cursor-pointer" />
+          </label>
+          <label class="t-soft p-3 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-medium">สีปุ่มตอนชี้</span>
+            <input id="theme-accent-dark" type="color" oninput="livePreviewTheme()" class="w-9 h-9 rounded-lg border-0 cursor-pointer" />
+          </label>
+          <label class="t-soft p-3 flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-medium">สีตัวอักษรหลัก</span>
+            <input id="theme-text-main" type="color" oninput="livePreviewTheme()" class="w-9 h-9 rounded-lg border-0 cursor-pointer" />
+          </label>
+        </div>
+
+        <div>
+          <label class="text-xs font-medium t-soft-text block mb-1.5">ความโค้งมนของกรอบ</label>
+          <select id="theme-radius" onchange="livePreviewTheme()" class="t-input rounded-xl px-3 py-2 text-sm">
+            <option value="28px">มนมาก (น่ารักละมุน)</option>
+            <option value="24px">มนกำลังดี (มาตรฐาน)</option>
+            <option value="14px">มนเล็กน้อย (โมเดิร์น)</option>
+            <option value="6px">เหลี่ยมคม (มินิมอล)</option>
+          </select>
+        </div>
+
+        <button type="submit" id="save-theme-btn" class="t-btn font-semibold px-6 py-2.5">💾 บันทึกโทนสีลง Google Sheets</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Modals -->
+  <div id="success-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="t-card max-w-md w-full p-6 text-center space-y-4">
+      <div class="text-4xl">🎀✨</div>
+      <h3 class="text-xl font-bold">ขอบคุณสำหรับรีวิวนะคะ!</h3>
+      <p id="success-status-msg" class="text-sm t-soft-text"></p>
+      <div class="t-soft p-4 space-y-1.5">
+        <div class="text-amber-400 text-2xl" id="modal-stars">★★★★★</div>
+        <div class="text-xs opacity-80 italic" id="modal-comment-preview"></div>
+        <div class="text-[11px] t-soft-text pt-1" id="modal-timestamp"></div>
+      </div>
+      <button onclick="document.getElementById('success-modal').classList.add('hidden')" class="w-full t-btn font-semibold py-3">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+
+  <div id="privacy-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="t-card max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">♡ นโยบายความเป็นส่วนตัวของลูกค้า</h3>
+        <button onclick="document.getElementById('privacy-modal').classList.add('hidden')" class="t-soft-text text-xl">&times;</button>
+      </div>
+      <div class="text-sm opacity-90 space-y-2.5 leading-relaxed">
+        <p><strong>1. ไม่บังคับระบุตัวตน:</strong> ลูกค้าสามารถใช้ชื่อเล่น นามแฝง หรือส่งรีวิวแบบไม่เปิดเผยชื่อได้ทันที</p>
+        <p><strong>2. ไม่แสดงข้อมูลส่วนบุคคล:</strong> เว็บไซต์จะไม่แสดงข้อมูลอุปกรณ์หรือข้อมูลติดต่อของลูกค้าต่อสาธารณะ</p>
+        <p><strong>3. การป้องกันสแปม:</strong> ระบบใช้รหัสอุปกรณ์ชั่วคราว (7 วัน) และ Google reCAPTCHA เพื่อป้องกันบอทและการปั่นคะแนน</p>
+        <p><strong>4. การเข้าถึงและการลบข้อมูล:</strong> มีเพียงแอดมินที่ได้รับอนุญาตเท่านั้นที่จัดการหลังบ้านได้ ลูกค้าติดต่อขอลบรีวิวของตนได้ตลอดเวลา</p>
+      </div>
+      <button onclick="document.getElementById('privacy-modal').classList.add('hidden')" class="w-full t-soft t-accent-text font-semibold py-2.5">เข้าใจแล้ว</button>
+    </div>
+  </div>
+
+  <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="t-card max-w-xs w-full p-6 space-y-4 text-center">
+      <h3 class="font-bold">🔐 เข้าสู่ระบบแอดมิน</h3>
+      <p class="text-xs t-soft-text">กรอกรหัสผ่านแอดมิน (ค่าเริ่มต้นคือ 1234)</p>
+      <input id="admin-pin-input" type="password" placeholder="กรอกรหัสผ่าน" class="w-full t-input rounded-xl px-3 py-2 text-center" />
+      <div class="flex gap-2">
+        <button onclick="document.getElementById('admin-pin-modal').classList.add('hidden')" class="w-1/2 bg-gray-100 text-zinc-700 py-2 rounded-xl text-sm">ยกเลิก</button>
+        <button id="admin-login-btn" onclick="verifyAdminPin()" class="w-1/2 t-btn py-2 text-sm font-medium">เข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===============================================================
+    // นำ URL ของ Google Apps Script Web App มาวางแทนที่ข้อความด้านล่างนี้
+    // ===============================================================
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyt_tz-BdVStSCEzGCr5a6CE1mzpZwdK50CYdvlaAyCCyg48VYjXE4WmeyFppbPgJLa/exec';
+
+    const IS_LIVE_SHEETS = GAS_URL.startsWith('https://script.google.com/');
+    const LOCAL_KEY = 'picky_app_local_fallback_v1';
+    const LIMIT_KEY = 'picky_app_device_last_review';
+    const DEVICE_TOKEN_KEY = 'picky_app_device_token';
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+    let captchaExpected = 0;
+    let recaptchaWidgetId = null;
+    let sessionAdminPin = '';
+
+    const THEME_PRESETS = {
+      rose:     { bgPage: '#FFF9F6', bgCard: '#FFFFFF', bgSoft: '#FFEBF0', accent: '#FF7B9C', accentDark: '#E85D82', textMain: '#4A3B3B', textSoft: '#7D6B6B', radius: '24px' },
+      peach:    { bgPage: '#FFF8F3', bgCard: '#FFFFFF', bgSoft: '#FFE8DE', accent: '#FF8A65', accentDark: '#E66A45', textMain: '#4E342E', textSoft: '#8D6E63', radius: '24px' },
+      lavender: { bgPage: '#FAF7FF', bgCard: '#FFFFFF', bgSoft: '#EFE8FF', accent: '#9D7BFF', accentDark: '#7C56EC', textMain: '#3B334A', textSoft: '#73688A', radius: '24px' },
+      matcha:   { bgPage: '#F6FBF8', bgCard: '#FFFFFF', bgSoft: '#E0F2F1', accent: '#4DB6AC', accentDark: '#35938A', textMain: '#2E403B', textSoft: '#607D75', radius: '20px' },
+      mono:     { bgPage: '#F7F7F8', bgCard: '#FFFFFF', bgSoft: '#EDEDEF', accent: '#27272A', accentDark: '#09090B', textMain: '#18181B', textSoft: '#71717A', radius: '14px' }
+    };
+
+    const defaultState = {
+      theme: { ...THEME_PRESETS.rose },
+      store: {
+        name: 'PICKY APP',
+        badge: 'Official',
+        tagline: 'ข้อมูลร้านค้าและช่องทางติดต่อ',
+        bio: 'บริการแอปพลิเคชันคุณภาพ ดูแลด้วยใจ ตอบไว บริการเป็นกันเอง 🎀 แบ่งปันความรู้สึกของคุณเพื่อให้เราพัฒนาบริการให้ดียิ่งขึ้นนะคะ',
+        avatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=300&auto=format&fit=crop&q=80',
+        cover: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=1200&auto=format&fit=crop&q=80',
+        xUrl: 'https://x.com/enopgh',
+        lineUrl: 'https://line.me',
+        otherUrl: 'https://instagram.com',
+        reviewTitle: 'รีวิวร้าน PICKY APP',
+        reviewSubtitle: 'ไม่ต้องสมัครสมาชิกหรือล็อกอิน ส่งรีวิวได้ทันทีในขั้นตอนเดียว',
+        submitBtnText: 'ส่งรีวิวเลย 🎀',
+        privacyTitle: '♡ คำชี้แจงเกี่ยวกับการรีวิว ♡',
+        privacyBody: 'รีวิวของคุณมีไว้เพื่อช่วยพัฒนาและปรับปรุงบริการของ PICKY APP\nทางร้านให้ความสำคัญกับความเป็นส่วนตัว และจะไม่เปิดเผยข้อมูลส่วนตัวของคุณ\nสามารถรีวิวได้อย่างอิสระ โดยไม่จำเป็นต้องระบุชื่อจริงหรือข้อมูลส่วนตัวนะคะ ♡',
+        repostTitle: 'ฝากรีโพสทวิตกิจกรรมของร้านด้วยนะคะ 🎀',
+        repostDesc: 'ขอบคุณลูกค้าทุกคนที่ไว้วางใจใช้บริการ PICKY APP\nสามารถร่วมสนับสนุนร้านและติดตามรายละเอียดกิจกรรมได้ที่โพสต์บน X ด้านล่างนี้เลยค่ะ ♡',
+        repostTweetUrl: 'https://x.com/enopgh/status/2127716108543442959?s=46',
+        recaptchaSiteKey: ''
+      },
+      reviews: []
+    };
+
+    let appState = structuredClone(defaultState);
+
+    function getDeviceToken() {
+      let token = localStorage.getItem(DEVICE_TOKEN_KEY);
+      if (!token) {
+        token = 'dev-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem(DEVICE_TOKEN_KEY, token);
+      }
+      return token;
+    }
+
+    async function apiGetPublic() {
+      if (!IS_LIVE_SHEETS) {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) return JSON.parse(raw);
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(defaultState));
+        return structuredClone(defaultState);
+      }
+      const res = await fetch(GAS_URL);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
+      return data;
+    }
+
+    async function apiPost(payload) {
+      if (!IS_LIVE_SHEETS) {
+        return localFallbackPost(payload);
+      }
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // โหมดทดสอบอัตโนมัติถ้ายังไม่ได้ใส่ลิงก์ Google Sheets
+    function localFallbackPost(payload) {
+      const db = JSON.parse(localStorage.getItem(LOCAL_KEY) || JSON.stringify(defaultState));
+      if (payload.action === 'submitReview') {
+        const rev = {
+          id: 'rev-' + Date.now(),
+          createdAt: new Date().toISOString(),
+          nickname: payload.nickname || 'ไม่เปิดเผยชื่อ (Anonymous)',
+          rating: Number(payload.rating),
+          comment: payload.comment,
+          status: 'approved',
+          verified: false,
+          adminReply: ''
+        };
+        db.reviews.unshift(rev);
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+        return { ok: true, review: rev };
+      }
+      if (payload.pin !== '1234') return { ok: false, error: 'รหัสผ่านไม่ถูกต้อง (โหมดทดสอบคือ 1234)' };
+      if (payload.action === 'adminGetAll') return { ok: true, ...db };
+      if (payload.action === 'adminUpdateReview') {
+        const t = db.reviews.find(r => r.id === payload.id);
+        if (t) {
+          if (payload.status !== undefined) t.status = payload.status;
+          if (payload.verified !== undefined) t.verified = payload.verified;
+          if (payload.adminReply !== undefined) t.adminReply = payload.adminReply;
+        }
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+        return { ok: true };
+      }
+      if (payload.action === 'adminDeleteReview') {
+        db.reviews = db.reviews.filter(r => r.id !== payload.id);
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+        return { ok: true };
+      }
+      if (payload.action === 'adminSaveConfig') {
+        if (payload.store) db.store = payload.store;
+        if (payload.theme) db.theme = payload.theme;
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+        return { ok: true };
+      }
+      return { ok: false, error: 'Unknown action' };
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      if (String(url || '').startsWith('data:image/')) return url;
+      try {
+        const p = new URL(url);
+        return (p.protocol === 'https:' || p.protocol === 'http:') ? p.href : '#';
+      } catch { return '#'; }
+    }
+
+    function parseTweetInfo(url) {
+      const m = String(url || '').match(/(?:x\.com|twitter\.com)\/([A-Za-z0-9_]+)\/status\/(\d+)/);
+      return m ? { username: m[1], tweetId: m[2] } : { username: 'enopgh', tweetId: '2127716108543442959' };
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function applyTheme(theme) {
+      const root = document.documentElement.style;
+      root.setProperty('--bg-page', theme.bgPage);
+      root.setProperty('--bg-card', theme.bgCard);
+      root.setProperty('--bg-soft', theme.bgSoft);
+      root.setProperty('--accent', theme.accent);
+      root.setProperty('--accent-dark', theme.accentDark);
+      root.setProperty('--text-main', theme.textMain);
+      root.setProperty('--text-soft', theme.textSoft || '#7D6B6B');
+      root.setProperty('--card-radius', theme.radius || '24px');
+    }
+
+    function applyPreset(name) {
+      const preset = THEME_PRESETS[name] || THEME_PRESETS.rose;
+      applyTheme(preset);
+      loadThemeForm(preset);
+    }
+
+    function loadThemeForm(t) {
+      document.getElementById('theme-bg-page').value = t.bgPage;
+      document.getElementById('theme-bg-card').value = t.bgCard;
+      document.getElementById('theme-bg-soft').value = t.bgSoft;
+      document.getElementById('theme-accent').value = t.accent;
+      document.getElementById('theme-accent-dark').value = t.accentDark;
+      document.getElementById('theme-text-main').value = t.textMain;
+      document.getElementById('theme-radius').value = t.radius || '24px';
+    }
+
+    function getThemeFormValues() {
+      return {
+        bgPage: document.getElementById('theme-bg-page').value,
+        bgCard: document.getElementById('theme-bg-card').value,
+        bgSoft: document.getElementById('theme-bg-soft').value,
+        accent: document.getElementById('theme-accent').value,
+        accentDark: document.getElementById('theme-accent-dark').value,
+        textMain: document.getElementById('theme-text-main').value,
+        textSoft: '#7D6B6B',
+        radius: document.getElementById('theme-radius').value
+      };
+    }
+
+    function livePreviewTheme() { applyTheme(getThemeFormValues()); }
+
+    async function saveCustomTheme(e) {
+      e.preventDefault();
+      const btn = document.getElementById('save-theme-btn');
+      btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+      const theme = getThemeFormValues();
+      const res = await apiPost({ action: 'adminSaveConfig', pin: sessionAdminPin, theme });
+      btn.disabled = false; btn.textContent = '💾 บันทึกโทนสีลง Google Sheets';
+      if (!res.ok) return alert(res.error);
+      appState.theme = theme;
+      applyTheme(theme);
+      alert('บันทึกโทนสีเรียบร้อยแล้ว');
+    }
+
+    function generateCaptcha() {
+      const a = Math.floor(Math.random() * 8) + 2;
+      const b = Math.floor(Math.random() * 8) + 1;
+      captchaExpected = a + b;
+      document.getElementById('captcha-question').textContent = `${a} + ${b} = ?`;
+      document.getElementById('captcha-answer').value = '';
+    }
+
+    function setupCaptchaMode(siteKey) {
+      const mathBox = document.getElementById('math-captcha-box');
+      const mathInput = document.getElementById('captcha-answer');
+      const googleBox = document.getElementById('google-recaptcha-box');
+
+      if (!siteKey) {
+        mathBox.classList.remove('hidden'); mathInput.required = true;
+        googleBox.classList.add('hidden');
+        generateCaptcha();
+        return;
+      }
+
+      mathBox.classList.add('hidden'); mathInput.required = false;
+      googleBox.classList.remove('hidden');
+
+      window.onGoogleRecaptchaLoad = () => {
+        const container = document.getElementById('google-recaptcha-widget');
+        container.innerHTML = '';
+        if (window.grecaptcha && window.grecaptcha.render) {
+          recaptchaWidgetId = window.grecaptcha.render(container, { sitekey: siteKey });
+        }
+      };
+
+      if (!document.getElementById('google-recaptcha-script')) {
+        const s = document.createElement('script');
+        s.id = 'google-recaptcha-script';
+        s.src = 'https://www.google.com/recaptcha/api.js?onload=onGoogleRecaptchaLoad&render=explicit';
+        s.async = true; s.defer = true;
+        document.body.appendChild(s);
+      } else if (window.grecaptcha && window.grecaptcha.render) {
+        window.onGoogleRecaptchaLoad();
+      }
+    }
+
+    function checkRateLimit() {
+      const last = localStorage.getItem(LIMIT_KEY);
+      if (last && (Date.now() - Number(last) < SEVEN_DAYS_MS)) {
+        document.getElementById('rate-limit-banner').classList.remove('hidden');
+        document.getElementById('submit-btn').disabled = true;
+        return true;
+      }
+      document.getElementById('rate-limit-banner').classList.add('hidden');
+      document.getElementById('submit-btn').disabled = false;
+      return false;
+    }
+
+    function setRating(val) {
+      document.getElementById('rating-input').value = val;
+      const labels = ['', '1 ดาว — ควรปรับปรุง', '2 ดาว — พอใช้', '3 ดาว — ปานกลาง', '4 ดาว — ดีมาก', '5 ดาว — ประทับใจสุดๆ!'];
+      document.getElementById('rating-label').textContent = val ? labels[val] : 'แตะที่ดาวเพื่อให้คะแนน 1–5 ดาว';
+      document.querySelectorAll('#star-picker .star-btn').forEach(btn => {
+        const s = Number(btn.dataset.star);
+        btn.classList.toggle('text-amber-400', s <= val);
+        btn.classList.toggle('text-gray-200', s > val);
+      });
+    }
+
+    function renderTweetSection(tweetUrl) {
+      const { username, tweetId } = parseTweetInfo(tweetUrl);
+      document.getElementById('repost-intent-btn').href = `https://x.com/intent/retweet?tweet_id=${tweetId}`;
+      document.getElementById('view-tweet-btn').href = safeUrl(tweetUrl);
+      const container = document.getElementById('tweet-embed-container');
+      container.innerHTML = `
+        <blockquote class="twitter-tweet" data-theme="light" data-align="center">
+          <p class="text-xs t-soft-text text-center py-4">
+            กำลังโหลดโพสต์จาก @${escapeHTML(username)}...
+            <a href="https://twitter.com/${escapeHTML(username)}/status/${escapeHTML(tweetId)}" target="_blank" rel="noopener noreferrer" class="underline t-accent-text ml-1">คลิกเพื่อเปิดโพสต์บน X</a>
+          </p>
+        </blockquote>`;
+      if (window.twttr && window.twttr.widgets) window.twttr.widgets.load(container);
+    }
+
+    function renderStore() {
+      const { store, reviews, theme } = appState;
+      applyTheme(theme);
+
+      document.getElementById('nav-store-name').textContent = store.name;
+      document.getElementById('review-section-title').textContent = store.reviewTitle;
+      document.getElementById('review-section-subtitle').textContent = store.reviewSubtitle;
+      document.getElementById('submit-btn').textContent = store.submitBtnText;
+      document.getElementById('privacy-title').textContent = store.privacyTitle;
+      document.getElementById('privacy-body').textContent = store.privacyBody;
+      document.getElementById('repost-title').textContent = store.repostTitle;
+      document.getElementById('repost-desc').textContent = store.repostDesc;
+      renderTweetSection(store.repostTweetUrl);
+
+      document.getElementById('store-name').textContent = store.name;
+      document.getElementById('store-badge').textContent = store.badge || 'Official';
+      document.getElementById('store-tagline').textContent = store.tagline || '';
+      document.getElementById('store-bio').textContent = store.bio;
+      document.getElementById('store-avatar').src = safeUrl(store.avatar);
+      document.getElementById('store-cover').src = safeUrl(store.cover);
+
+      const links = [
+        { label: '𝕏 Twitter / X', url: store.xUrl, cls: 'bg-zinc-900 text-white' },
+        { label: '💬 LINE Official', url: store.lineUrl, cls: 'bg-emerald-500 text-white' },
+        { label: '🔗 ช่องทางอื่นๆ', url: store.otherUrl, cls: 't-soft t-accent-text' }
+      ].filter(l => l.url);
+
+      document.getElementById('store-contacts').innerHTML = links.map(l =>
+        `<a href="${safeUrl(l.url)}" target="_blank" rel="noopener noreferrer" class="${l.cls} text-xs sm:text-sm font-medium px-4 py-2 rounded-full hover:opacity-90 transition">${l.label}</a>`
+      ).join('');
+
+      const approved = reviews.filter(r => r.status === 'approved');
+      const avg = approved.length ? (approved.reduce((acc, r) => acc + r.rating, 0) / approved.length).toFixed(1) : '0.0';
+      document.getElementById('avg-rating').textContent = avg;
+      document.getElementById('total-reviews').textContent = approved.length;
+      const rounded = Math.round(Number(avg));
+      document.getElementById('avg-stars').textContent = '★'.repeat(rounded) + '☆'.repeat(5 - rounded);
+
+      setupCaptchaMode(store.recaptchaSiteKey);
+    }
+
+    function renderReviews() {
+      const { reviews, store } = appState;
+      const starFilter = document.getElementById('filter-star').value;
+      const approved = reviews
+        .filter(r => r.status === 'approved')
+        .filter(r => starFilter === 'all' || r.rating === Number(starFilter))
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      document.getElementById('visible-count').textContent = approved.length;
+      const listEl = document.getElementById('reviews-list');
+
+      if (!approved.length) {
+        listEl.innerHTML = `<div class="t-card p-8 text-center text-sm t-soft-text">ยังไม่มีรีวิวในหมวดหมู่นี้ มาเป็นคนแรกที่รีวิวกันนะคะ ♡</div>`;
+        return;
+      }
+
+      listEl.innerHTML = approved.map(r => `
+        <article class="t-card p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full t-soft t-accent-text flex items-center justify-center font-bold text-sm">
+                ${escapeHTML(r.nickname.charAt(0).toUpperCase())}
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-semibold text-sm">${escapeHTML(r.nickname)}</span>
+                  ${r.verified ? `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium px-2 py-0.5 rounded-full">✓ Verified Review</span>` : ''}
+                </div>
+                <div class="text-[11px] t-soft-text">${formatDate(r.createdAt)}</div>
+              </div>
+            </div>
+            <div class="text-amber-400 text-lg sm:text-xl tracking-wide">${'★'.repeat(r.rating)}<span class="text-gray-200">${'★'.repeat(5 - r.rating)}</span></div>
+          </div>
+          <p class="text-sm opacity-90 leading-relaxed whitespace-pre-line">${escapeHTML(r.comment)}</p>
+          ${r.adminReply ? `
+            <div class="t-soft p-3.5 text-xs sm:text-sm space-y-1 border-l-4" style="border-left-color: var(--accent);">
+              <div class="font-semibold t-accent-text">🎀 การตอบกลับจาก ${escapeHTML(store.name)}</div>
+              <p class="opacity-90">${escapeHTML(r.adminReply)}</p>
+            </div>
+          ` : ''}
+        </article>
+      `).join('');
+    }
+
+    async function submitReview(e) {
+      e.preventDefault();
+      if (checkRateLimit()) return;
+
+      const rating = Number(document.getElementById('rating-input').value);
+      if (rating < 1 || rating > 5) return alert('กรุณาแตะเลือกคะแนน 1–5 ดาวก่อนส่งรีวิวนะคะ');
+
+      let recaptchaToken = '';
+      if (appState.store.recaptchaSiteKey) {
+        recaptchaToken = (window.grecaptcha && recaptchaWidgetId !== null) ? window.grecaptcha.getResponse(recaptchaWidgetId) : '';
+        if (!recaptchaToken) return alert('กรุณากดยืนยันตัวตนในกล่อง Google reCAPTCHA ก่อนส่งรีวิวนะคะ');
+      } else {
+        const ans = Number(document.getElementById('captcha-answer').value);
+        if (ans !== captchaExpected) {
+          alert('คำตอบ CAPTCHA ไม่ถูกต้อง กรุณาลองใหม่อีกครั้งค่ะ');
+          generateCaptcha();
+          return;
+        }
+      }
+
+      const btn = document.getElementById('submit-btn');
+      const originalText = btn.textContent;
+      btn.disabled = true; btn.textContent = 'กำลังส่งรีวิว...';
+
+      const nickname = document.getElementById('nickname-input').value.trim() || 'ไม่เปิดเผยชื่อ (Anonymous)';
+      const comment = document.getElementById('comment-input').value.trim();
+
+      try {
+        const res = await apiPost({
+          action: 'submitReview',
+          rating,
+          nickname,
+          comment,
+          recaptchaToken,
+          deviceToken: getDeviceToken()
+        });
+
+        if (!res.ok) {
+          alert(res.error || 'เกิดข้อผิดพลาดในการส่งรีวิว');
+          btn.disabled = false; btn.textContent = originalText;
+          return;
+        }
+
+        const newReview = res.review;
+        appState.reviews.unshift(newReview);
+        localStorage.setItem(LIMIT_KEY, String(Date.now()));
+
+        document.getElementById('modal-stars').textContent = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+        document.getElementById('modal-comment-preview').textContent = `"${comment.slice(0, 90)}${comment.length > 90 ? '...' : ''}"`;
+        document.getElementById('modal-timestamp').textContent = `${nickname} • ${formatDate(newReview.createdAt)}`;
+        document.getElementById('success-status-msg').textContent = newReview.status === 'pending'
+          ? 'ระบบได้รับรีวิวแล้ว และกำลังรอแอดมินตรวจสอบตามมาตรการความปลอดภัย'
+          : 'รีวิวของคุณถูกบันทึกลงระบบเรียบร้อยแล้วค่ะ ขอบคุณที่ร่วมแบ่งปันประสบการณ์นะคะ ♡';
+        document.getElementById('success-modal').classList.remove('hidden');
+
+        document.getElementById('review-form').reset();
+        setRating(0);
+        if (appState.store.recaptchaSiteKey && window.grecaptcha && recaptchaWidgetId !== null) {
+          window.grecaptcha.reset(recaptchaWidgetId);
+        } else {
+          generateCaptcha();
+        }
+        checkRateLimit();
+        renderStore();
+        renderReviews();
+      } catch (err) {
+        alert('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: ' + err.message);
+        btn.disabled = false; btn.textContent = originalText;
+      }
+    }
+
+    function openPrivacyModal() { document.getElementById('privacy-modal').classList.remove('hidden'); }
+
+    // --- Admin ---
+    function openAdminGate() {
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-pin-modal').classList.remove('hidden');
+    }
+
+    async function verifyAdminPin() {
+      const pin = document.getElementById('admin-pin-input').value;
+      const btn = document.getElementById('admin-login-btn');
+      btn.disabled = true; btn.textContent = 'กำลังตรวจ...';
+
+      try {
+        const res = await apiPost({ action: 'adminGetAll', pin });
+        btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
+        if (!res.ok) return alert(res.error || 'รหัสผ่านไม่ถูกต้อง');
+
+        sessionAdminPin = pin;
+        appState = {
+          store: { ...defaultState.store, ...(res.store || {}) },
+          theme: { ...defaultState.theme, ...(res.theme || {}) },
+          reviews: res.reviews || []
+        };
+
+        const badge = document.getElementById('db-mode-badge');
+        if (IS_LIVE_SHEETS) {
+          badge.textContent = '🟢 เชื่อมต่อ Google Sheets แล้ว';
+          badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium';
+        } else {
+          badge.textContent = '🟡 โหมดทดสอบ (ยังไม่ได้ใส่ GAS_URL)';
+          badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium';
+        }
+
+        document.getElementById('admin-pin-modal').classList.add('hidden');
+        document.getElementById('customer-view').classList.add('hidden');
+        document.getElementById('admin-view').classList.remove('hidden');
+        renderAdminAll();
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
+        alert('เกิดข้อผิดพลาด: ' + err.message);
+      }
+    }
+
+    async function closeAdminView() {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('customer-view').classList.remove('hidden');
+      await initApp();
+    }
+
+    function switchAdminTab(tab) {
+      ['reviews', 'content', 'theme'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}`).className = t === tab
+          ? 'admin-tab px-4 py-2 rounded-xl text-sm font-medium t-btn'
+          : 'admin-tab px-4 py-2 rounded-xl text-sm font-medium bg-white border border-pink-100';
+      });
+    }
+
+    function renderAdminAll() {
+      const approved = appState.reviews.filter(r => r.status === 'approved');
+      const avg = approved.length ? (approved.reduce((s, r) => s + r.rating, 0) / approved.length).toFixed(1) : '0.0';
+      document.getElementById('adm-avg').textContent = avg;
+      document.getElementById('adm-total').textContent = appState.reviews.length;
+      document.getElementById('adm-pending').textContent = appState.reviews.filter(r => r.status === 'pending').length;
+
+      renderAdminReviews();
+      loadContentForm();
+      loadThemeForm(appState.theme);
+    }
+
+    function renderAdminReviews() {
+      document.getElementById('admin-tab-reviews').innerHTML = appState.reviews.map(r => {
+        const badge = r.status === 'pending'
+          ? '<span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-0.5 rounded-full">⚠️ ระบบพักไว้ตรวจสอบ</span>'
+          : r.status === 'hidden'
+          ? '<span class="bg-gray-200 text-gray-700 text-xs px-2.5 py-0.5 rounded-full">🙈 ซ่อนอยู่</span>'
+          : '<span class="bg-emerald-100 text-emerald-700 text-xs px-2.5 py-0.5 rounded-full">✓ แสดงหน้าเว็บ</span>';
+
+        return `
+          <div class="t-card p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm">${escapeHTML(r.nickname)}</span>
+                ${badge}
+                ${r.verified ? '<span class="bg-blue-50 text-blue-700 text-xs px-2 py-0.5 rounded-full">Verified Review</span>' : ''}
+              </div>
+              <div class="text-amber-400 text-base">${'★'.repeat(r.rating)}</div>
+            </div>
+            <p class="text-sm opacity-90">${escapeHTML(r.comment)}</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${r.status !== 'approved' ? `<button onclick="updateReviewStatus('${r.id}', 'approved')" class="text-xs bg-emerald-500 text-white px-3 py-1.5 rounded-xl">อนุมัติ/แสดง</button>` : ''}
+              ${r.status === 'approved' ? `<button onclick="updateReviewStatus('${r.id}', 'hidden')" class="text-xs bg-gray-200 text-zinc-800 px-3 py-1.5 rounded-xl">ซ่อน</button>` : ''}
+              <button onclick="toggleVerified('${r.id}')" class="text-xs bg-blue-100 text-blue-800 px-3 py-1.5 rounded-xl">${r.verified ? 'เอาป้าย Verified ออก' : '✓ ติดป้าย Verified Review'}</button>
+              <button onclick="deleteReview('${r.id}')" class="text-xs bg-red-100 text-red-700 px-3 py-1.5 rounded-xl">ลบถาวร</button>
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-black/5">
+              <input id="reply-${r.id}" type="text" value="${escapeHTML(r.adminReply)}" placeholder="เขียนตอบกลับลูกค้า..." class="flex-1 text-xs t-input rounded-xl px-3 py-2" />
+              <button onclick="saveReply('${r.id}')" class="text-xs t-btn px-4 py-2">บันทึกตอบกลับ</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function updateReviewStatus(id, status) {
+      const res = await apiPost({ action: 'adminUpdateReview', pin: sessionAdminPin, id, status });
+      if (!res.ok) return alert(res.error);
+      const t = appState.reviews.find(r => r.id === id);
+      if (t) t.status = status;
+      renderAdminAll();
+    }
+
+    async function toggleVerified(id) {
+      const t = appState.reviews.find(r => r.id === id);
+      if (!t) return;
+      const nextVal = !t.verified;
+      const res = await apiPost({ action: 'adminUpdateReview', pin: sessionAdminPin, id, verified: nextVal });
+      if (!res.ok) return alert(res.error);
+      t.verified = nextVal;
+      renderAdminAll();
+    }
+
+    async function saveReply(id) {
+      const adminReply = document.getElementById(`reply-${id}`).value.trim();
+      const res = await apiPost({ action: 'adminUpdateReview', pin: sessionAdminPin, id, adminReply });
+      if (!res.ok) return alert(res.error);
+      const t = appState.reviews.find(r => r.id === id);
+      if (t) t.adminReply = adminReply;
+      renderAdminAll();
+      alert('บันทึกคำตอบลง Google Sheets เรียบร้อยแล้ว');
+    }
+
+    async function deleteReview(id) {
+      if (!confirm('ยืนยันการลบรีวิวนี้ออกจาก Google Sheets?')) return;
+      const res = await apiPost({ action: 'adminDeleteReview', pin: sessionAdminPin, id });
+      if (!res.ok) return alert(res.error);
+      appState.reviews = appState.reviews.filter(r => r.id !== id);
+      renderAdminAll();
+    }
+
+    function loadContentForm() {
+      const s = appState.store;
+      document.getElementById('edit-review-title').value = s.reviewTitle;
+      document.getElementById('edit-review-subtitle').value = s.reviewSubtitle;
+      document.getElementById('edit-submit-text').value = s.submitBtnText;
+      document.getElementById('edit-privacy-title').value = s.privacyTitle;
+      document.getElementById('edit-privacy-body').value = s.privacyBody;
+      document.getElementById('edit-repost-title').value = s.repostTitle;
+      document.getElementById('edit-repost-desc').value = s.repostDesc;
+      document.getElementById('edit-repost-tweet').value = s.repostTweetUrl;
+      document.getElementById('edit-name').value = s.name;
+      document.getElementById('edit-badge').value = s.badge || '';
+      document.getElementById('edit-tagline').value = s.tagline || '';
+      document.getElementById('edit-avatar').value = s.avatar;
+      document.getElementById('edit-cover').value = s.cover;
+      document.getElementById('edit-bio').value = s.bio;
+      document.getElementById('edit-x').value = s.xUrl || '';
+      document.getElementById('edit-line').value = s.lineUrl || '';
+      document.getElementById('edit-other').value = s.otherUrl || '';
+      document.getElementById('edit-recaptcha-sitekey').value = s.recaptchaSiteKey || '';
+    }
+
+    async function saveSiteContent(e) {
+      e.preventDefault();
+      const btn = document.getElementById('save-content-btn');
+      btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+
+      const store = {
+        reviewTitle: document.getElementById('edit-review-title').value.trim(),
+        reviewSubtitle: document.getElementById('edit-review-subtitle').value.trim(),
+        submitBtnText: document.getElementById('edit-submit-text').value.trim(),
+        privacyTitle: document.getElementById('edit-privacy-title').value.trim(),
+        privacyBody: document.getElementById('edit-privacy-body').value.trim(),
+        repostTitle: document.getElementById('edit-repost-title').value.trim(),
+        repostDesc: document.getElementById('edit-repost-desc').value.trim(),
+        repostTweetUrl: document.getElementById('edit-repost-tweet').value.trim(),
+        name: document.getElementById('edit-name').value.trim(),
+        badge: document.getElementById('edit-badge').value.trim(),
+        tagline: document.getElementById('edit-tagline').value.trim(),
+        avatar: document.getElementById('edit-avatar').value.trim(),
+        cover: document.getElementById('edit-cover').value.trim(),
+        bio: document.getElementById('edit-bio').value.trim(),
+        xUrl: document.getElementById('edit-x').value.trim(),
+        lineUrl: document.getElementById('edit-line').value.trim(),
+        otherUrl: document.getElementById('edit-other').value.trim(),
+        recaptchaSiteKey: document.getElementById('edit-recaptcha-sitekey').value.trim(),
+      };
+
+      const res = await apiPost({ action: 'adminSaveConfig', pin: sessionAdminPin, store });
+      btn.disabled = false; btn.textContent = '💾 บันทึกข้อมูลลง Google Sheets';
+      if (!res.ok) return alert(res.error);
+      appState.store = store;
+      alert('บันทึกข้อมูลลง Google Sheets เรียบร้อยแล้ว');
+    }
+
+    // บีบอัดรูปให้อัตโนมัติไม่ให้เกิน 45,000 ตัวอักษร (ขีดจำกัด Google Sheets คือ 50,000 ตัวอักษร/ช่อง)
+    function handleImageUpload(fileInput, targetInputId, maxWidth) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let scale = Math.min(1, maxWidth / img.width);
+          let quality = 0.78;
+          let dataUrl = '';
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+
+          for (let attempt = 0; attempt < 5; attempt++) {
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
+            if (dataUrl.length <= 45000) break;
+            quality -= 0.12;
+            scale *= 0.8;
+          }
+
+          if (dataUrl.length > 48000) {
+            alert('ไฟล์รูปใหญ่เกินขีดจำกัดของช่อง Google Sheets กรุณาใช้รูปที่เล็กลงหรือวางเป็นลิงก์ URL แทนนะคะ');
+            return;
+          }
+          document.getElementById(targetInputId).value = dataUrl;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetDeviceLimit() {
+      localStorage.removeItem(LIMIT_KEY);
+      localStorage.removeItem(DEVICE_TOKEN_KEY);
+      checkRateLimit();
+      alert('รีเซ็ตลิมิตของเครื่องนี้เรียบร้อยแล้ว');
+    }
+
+    async function initApp() {
+      checkRateLimit();
+      try {
+        const data = await apiGetPublic();
+        appState = {
+          store: { ...defaultState.store, ...(data.store || {}) },
+          theme: { ...defaultState.theme, ...(data.theme || {}) },
+          reviews: data.reviews || []
+        };
+      } catch (err) {
+        console.error(err);
+      }
+      renderStore();
+      renderReviews();
+    }
+
+    initApp();
+  </script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+</body>
+</html>
